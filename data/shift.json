@@ -1,0 +1,218 @@
+{
+  "observations": [
+    {
+      "device": "west",
+      "sequence": 1,
+      "referenceAt": 0,
+      "receivedAt": 1,
+      "boot": 1,
+      "tick": 65523,
+      "channel": "stage",
+      "values": [
+        1,
+        10,
+        1,
+        0
+      ]
+    },
+    {
+      "device": "east",
+      "sequence": 1,
+      "referenceAt": 9,
+      "receivedAt": 10,
+      "boot": 1,
+      "tick": 1,
+      "channel": "drain",
+      "values": [
+        2,
+        1,
+        15,
+        203
+      ]
+    },
+    {
+      "device": "sump",
+      "sequence": 1,
+      "referenceAt": 16,
+      "receivedAt": 17,
+      "boot": 1,
+      "tick": 13,
+      "channel": "volume",
+      "values": [
+        15,
+        21,
+        1,
+        1
+      ]
+    },
+    {
+      "device": "east",
+      "sequence": 2,
+      "referenceAt": 20,
+      "receivedAt": 22,
+      "boot": 1,
+      "tick": 12,
+      "channel": "drain",
+      "values": [
+        2,
+        0,
+        15,
+        203
+      ]
+    },
+    {
+      "device": "west",
+      "sequence": 2,
+      "referenceAt": 29,
+      "receivedAt": 31,
+      "boot": 1,
+      "tick": 16,
+      "channel": "stage",
+      "values": [
+        2,
+        26,
+        1,
+        1
+      ]
+    },
+    {
+      "device": "sump",
+      "sequence": 2,
+      "referenceAt": 34,
+      "receivedAt": 36,
+      "boot": 1,
+      "tick": 31,
+      "channel": "volume",
+      "values": [
+        25,
+        30,
+        1,
+        2
+      ]
+    },
+    {
+      "device": "spare",
+      "sequence": 1,
+      "referenceAt": 45,
+      "receivedAt": 46,
+      "boot": 1,
+      "tick": 47,
+      "channel": "drain",
+      "values": [
+        1,
+        1,
+        9,
+        411
+      ]
+    },
+    {
+      "device": "sump",
+      "sequence": 3,
+      "referenceAt": 57,
+      "receivedAt": 57,
+      "boot": 1,
+      "tick": 54,
+      "channel": "volume",
+      "values": [
+        17,
+        22,
+        1,
+        1
+      ]
+    },
+    {
+      "device": "west",
+      "sequence": 2,
+      "referenceAt": 63,
+      "receivedAt": 63,
+      "boot": 2,
+      "tick": 4,
+      "channel": "stage",
+      "values": [
+        2,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "device": "east",
+      "sequence": 3,
+      "referenceAt": 76,
+      "receivedAt": 76,
+      "boot": 1,
+      "tick": 68,
+      "channel": "drain",
+      "values": [
+        3,
+        1,
+        8,
+        206
+      ]
+    },
+    {
+      "device": "east",
+      "sequence": 1,
+      "referenceAt": 9,
+      "receivedAt": 83,
+      "boot": 1,
+      "tick": 1,
+      "channel": "drain",
+      "values": [
+        2,
+        1,
+        15,
+        203
+      ],
+      "relay": "standby"
+    }
+  ],
+  "requests": [
+    {
+      "id": "family-old",
+      "at": 0,
+      "slot": "west",
+      "standbyUntil": 67,
+      "actualStart": 0
+    },
+    {
+      "id": "family-east",
+      "at": 31,
+      "slots": [
+        "east",
+        "west"
+      ],
+      "start": [
+        44,
+        70
+      ],
+      "drainLiters": 15
+    },
+    {
+      "id": "family-wait",
+      "at": 36,
+      "slots": [
+        "spare",
+        "west"
+      ],
+      "rinseOnly": true,
+      "start": [
+        41,
+        72
+      ]
+    },
+    {
+      "id": "family-new",
+      "at": 58,
+      "slots": [
+        "east",
+        "spare"
+      ],
+      "start": [
+        65,
+        96
+      ],
+      "drainLiters": 11
+    }
+  ]
+}
