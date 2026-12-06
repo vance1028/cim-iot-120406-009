@@ -111,5 +111,40 @@
   },
   "minimumHandoffSeconds": 4,
   "isolatedSpareReturn": true,
-  "spillLimitLiters": 34
+  "spillLimitLiters": 34,
+  "scheduleModel": {
+    "stageOrder": ["wash", "rinse", "spin"],
+    "drainLeadSeconds": {
+      "wash": 4,
+      "rinse": 20,
+      "spin": 34,
+      "backflush": 44,
+      "shortwash": 6
+    },
+    "drainRateLitersPerSecond": [1.1, 1.6],
+    "shortWashDrainLiters": 9,
+    "cycleDurationSeconds": {
+      "wash": 26,
+      "rinse": 24,
+      "spin": 14,
+      "rinseOnly": 30,
+      "shortwash": 24
+    },
+    "minuteBucketSeconds": 60,
+    "capacityBucketSeconds": 10
+  },
+  "risers": {
+    "shared": {
+      "outflowLitersPer10Seconds": [8, 13],
+      "backflowMaxLiters": 6,
+      "backupDirectionValue": 2,
+      "effectiveDirectionValue": 1
+    },
+    "standalone": {
+      "outflowLitersPer10Seconds": [7, 11],
+      "backflowMaxLiters": 0,
+      "backupDirectionValue": 2,
+      "effectiveDirectionValue": 1
+    }
+  }
 }

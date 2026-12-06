@@ -1,0 +1,108 @@
+{
+  "comment": "另一套排水槽配置（二期改接方案）：spare 机位的独立槽仍在，但其出水改汇入共用立管；共用槽容与立管流量区间收紧。用于在同一批台架设备上受理新增洗程并对照不同水文约束。",
+  "devices": [
+    {
+      "id": "west",
+      "wire": "legacy",
+      "channel": "stage",
+      "idle": [2, 26, 1, 0],
+      "fields": "阶段、累计排水升数、重启号、暂停状态",
+      "writable": true,
+      "clockOffset": 65523,
+      "clockErrorSeconds": 2
+    },
+    {
+      "id": "east",
+      "wire": "modern",
+      "channel": "drain",
+      "idle": [2, 1, 15, 203],
+      "fields": "阶段、起止位、本次排水升数、排水号",
+      "writable": true,
+      "clockOffset": 65528,
+      "clockErrorSeconds": 3
+    },
+    {
+      "id": "sump",
+      "wire": "modern",
+      "channel": "volume",
+      "idle": [25, 30, 1, 1],
+      "fields": "水位换算的存量下上界、泵位、阀向",
+      "writable": false,
+      "clockOffset": 65533,
+      "clockErrorSeconds": 2
+    },
+    {
+      "id": "spare",
+      "wire": "modern",
+      "channel": "drain",
+      "idle": [1, 1, 9, 411],
+      "fields": "阶段、起止位、本次排水升数、排水号",
+      "writable": true,
+      "clockOffset": 2,
+      "clockErrorSeconds": 3
+    }
+  ],
+  "buffers": {
+    "shared": 28,
+    "spare": 16
+  },
+  "tankRisers": {
+    "shared": "shared",
+    "spare": "shared"
+  },
+  "links": {
+    "west": {
+      "sink": "shared",
+      "delay": [8, 13]
+    },
+    "east": {
+      "sink": "shared",
+      "delay": [3, 6]
+    },
+    "spare": {
+      "sink": "spare",
+      "delay": [4, 8]
+    }
+  },
+  "rinseHoldSeconds": 30,
+  "backflowMaxLiters": 5,
+  "outflowLitersPer10Seconds": [7, 11],
+  "preRinseWater": 8,
+  "cycleDrainWindows": {
+    "wash": [15, 27],
+    "rinse": [10, 18],
+    "spin": [1, 8]
+  },
+  "minimumHandoffSeconds": 4,
+  "isolatedSpareReturn": false,
+  "spillLimitLiters": 28,
+  "scheduleModel": {
+    "stageOrder": ["wash", "rinse", "spin"],
+    "drainLeadSeconds": {
+      "wash": 4,
+      "rinse": 20,
+      "spin": 34,
+      "backflush": 44,
+      "shortwash": 6
+    },
+    "drainRateLitersPerSecond": [1.0, 1.5],
+    "shortWashDrainLiters": 8,
+    "cycleDurationSeconds": {
+      "wash": 26,
+      "rinse": 24,
+      "spin": 14,
+      "rinseOnly": 30,
+      "shortwash": 24
+    },
+    "minuteBucketSeconds": 60,
+    "capacityBucketSeconds": 10
+  },
+  "risers": {
+    "shared": {
+      "outflowLitersPer10Seconds": [7, 11],
+      "backflowMaxLiters": 5,
+      "backupDirectionValue": 2,
+      "effectiveDirectionValue": 1
+    }
+  }
+}

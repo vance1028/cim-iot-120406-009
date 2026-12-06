@@ -3,8 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "main": "index.mjs",
   "scripts": {
     "device": "node bench/device.mjs",
+    "start": "node server/server.mjs --spawn",
+    "serve": "node server/server.mjs",
+    "report": "node server/server.mjs --report",
+    "report:alt": "node server/server.mjs --report --config data/site.alt.json --profile-id site-alt",
     "test": "node --test"
   },
   "engines": {

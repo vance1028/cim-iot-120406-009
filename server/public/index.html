@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公共洗衣间 · 排水窗口受理台</title>
+<style>
+  :root {
+    --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --line:#334155;
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399;
+    --warn:#fbbf24; --bad:#f87171; --info:#a78bfa;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:14px 20px; background:linear-gradient(90deg,#0b1226,#1e293b); border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  header h1 { font-size:18px; margin:0; letter-spacing:1px; }
+  header .sub { color:var(--muted); font-size:12px; }
+  .spacer { flex:1; }
+  .clock { font-variant-numeric:tabular-nums; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
+  nav { display:flex; gap:4px; padding:0 16px; background:var(--panel); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  nav button { background:none; border:none; color:var(--muted); padding:12px 16px; cursor:pointer; font-size:14px; border-bottom:2px solid transparent; }
+  nav button.active { color:var(--accent); border-bottom-color:var(--accent); }
+  main { padding:16px 20px 60px; max-width:1500px; margin:0 auto; }
+  .tab { display:none; } .tab.active { display:block; }
+  .grid { display:grid; gap:14px; }
+  .cards { grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .card .label { color:var(--muted); font-size:12px; }
+  .card .value { font-size:22px; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; }
+  h2 { font-size:15px; margin:22px 0 10px; padding-left:10px; border-left:3px solid var(--accent); }
+  h3 { font-size:14px; margin:14px 0 8px; color:#cbd5e1; }
+  table { width:100%; border-collapse:collapse; background:var(--panel); border-radius:10px; overflow:hidden; font-size:13px; }
+  th,td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { background:var(--panel2); color:var(--muted); font-weight:600; white-space:nowrap; }
+  tr:last-child td { border-bottom:none; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .b-free { background:rgba(52,211,153,.15); color:var(--ok); }
+  .b-busy { background:rgba(56,189,248,.15); color:var(--accent); }
+  .b-warn { background:rgba(251,191,36,.15); color:var(--warn); }
+  .b-bad { background:rgba(248,113,113,.15); color:var(--bad); }
+  .b-info { background:rgba(167,139,250,.15); color:var(--info); }
+  .muted { color:var(--muted); }
+  .mono { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; }
+  button.btn { background:var(--accent); color:#082f49; border:none; border-radius:7px; padding:6px 12px; font-weight:700; cursor:pointer; font-size:13px; }
+  button.btn.secondary { background:var(--panel2); color:var(--text); border:1px solid var(--line); }
+  button.btn.danger { background:rgba(248,113,113,.18); color:var(--bad); border:1px solid rgba(248,113,113,.4); }
+  button.btn.small { padding:3px 8px; font-size:12px; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  input,select,textarea { background:#0b1226; border:1px solid var(--line); color:var(--text); border-radius:7px; padding:6px 8px; font-size:13px; font-family:inherit; }
+  input[type=number] { width:90px; }
+  .formrow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:6px 0; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
+  .bar { height:10px; background:#0b1226; border-radius:6px; overflow:hidden; margin-top:4px; position:relative; }
+  .bar > i { display:block; height:100%; background:linear-gradient(90deg,#0ea5e9,#34d399); }
+  .bar .band { position:absolute; top:0; bottom:0; background:rgba(251,191,36,.55); }
+  .finding { padding:4px 8px; border-radius:6px; margin:3px 0; font-size:12.5px; }
+  .finding.hard { background:rgba(248,113,113,.12); color:#fca5a5; }
+  .finding.soft,.finding.info { background:rgba(251,191,36,.10); color:#fcd34d; }
+  #toast { position:fixed; right:18px; bottom:18px; display:flex; flex-direction:column; gap:8px; z-index:50; }
+  .toast { background:var(--panel2); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:10px 14px; max-width:420px; box-shadow:0 8px 30px rgba(0,0,0,.4); }
+  .toast.err { border-left-color:var(--bad); } .toast.ok { border-left-color:var(--ok); }
+  .impact { background:#0b1226; border:1px dashed var(--line); border-radius:8px; padding:10px; margin-top:8px; white-space:pre-wrap; font-size:12.5px; max-height:280px; overflow:auto; }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:980px){ .two-col{grid-template-columns:1fr;} }
+  code { background:#0b1226; padding:1px 5px; border-radius:4px; }
+  .pillrow { display:flex; gap:6px; flex-wrap:wrap; }
+  .hidden { display:none !important; }
+  details { margin:6px 0; } summary { cursor:pointer; color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🧺 集中安置楼公共洗衣间 · 排水窗口受理台</h1>
+    <div class="sub">两代机器 + 排水台架合成受理服务（Node 内置库 / TCP 回环台架）</div>
+  </div>
+  <div class="spacer"></div>
+  <label class="clock">决策时钟 now=<input id="nowInput" type="number" style="width:90px" placeholder="83"> s
+    <button class="btn small" onclick="setClock()">校时</button></label>
+  <label style="color:var(--muted);font-size:12px"><input type="checkbox" id="autoRefresh" checked> 自动 8s</label>
+  <button class="btn" onclick="loadState()">刷新看板</button>
+</header>
+<nav>
+  <button data-tab="board" class="active" onclick="showTab('board')">实时看板</button>
+  <button data-tab="intake" onclick="showTab('intake')">来件与处置</button>
+  <button data-tab="devices" onclick="showTab('devices')">台架指令</button>
+  <button data-tab="ledger" onclick="showTab('ledger')">台账与凭证</button>
+  <button data-tab="config" onclick="showTab('config')">排水槽配置</button>
+</nav>
+<main>
+  <section id="tab-board" class="tab active">
+    <div class="grid cards" id="summaryCards"></div>
+    <h2>水量对账：已实际排出 · 暂存在槽 · 可能正要进入立管</h2>
+    <div id="waterPanels" class="grid"></div>
+    <h2>机位实时状态与下一桶时间</h2>
+    <table id="slotTable"><thead><tr><th>机位</th><th>协议</th><th>状态</th><th>证据/原因</th><th>最近寄存器</th><th>排水记录</th><th>下一桶</th></tr></thead><tbody></tbody></table>
+    <h2>冲突与取舍</h2>
+    <div id="conflictBox"></div>
+    <h2>批次可行性</h2>
+    <table id="batchTable"><thead><tr><th>批次</th><th>来件</th><th>候选机位/计划</th><th>可行性与约束</th><th>最早可行</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="tab-intake" class="tab">
+    <div class="two-col">
+      <div class="panel">
+        <h3>录入新批衣物</h3>
+        <div class="formrow"><label>批次 id <input id="newId" placeholder="family-x"></label>
+          <label>来件秒 <input id="newAt" type="number" placeholder="100"></label></div>
+        <div class="formrow"><label>候选机位 <input id="newSlots" placeholder="east,spare" style="width:180px"></label>
+          <label>计划开始(可选) <input id="newStart" placeholder="120,140" style="width:140px"></label></div>
+        <div class="formrow"><label>申报排水 L <input id="newLiters" type="number" placeholder="12"></label>
+          <label><input type="checkbox" id="newRinse"> 仅续洗(第一轮漂洗已过)</label></div>
+        <button class="btn" onclick="submitBatch()">录入并生成预约</button>
+        <span id="batchMsg" class="muted"></span>
+      </div>
+      <div class="panel">
+        <h3>洗程开始确认 / 放水确认 / 交付</h3>
+        <div class="formrow"><label>批次 <input id="startBatch" placeholder="family-new"></label>
+          <label>机位 <select id="startSlot"><option>west</option><option>east</option><option>spare</option></select></label>
+          <label>时间 <input id="startAt" type="number" placeholder="now"></label>
+          <label><input type="checkbox" id="startDispatch"> 同时写真实台架</label></div>
+        <button class="btn" onclick="submitStart()">发出开始确认（计入各段出水）</button>
+        <hr style="border-color:var(--line);margin:12px 0">
+        <div class="formrow"><label>设备 <select id="drainDevice"><option>east</option><option>spare</option><option>west</option></select></label>
+          <label>排水号 <input id="drainNo" type="number" value="501"></label>
+          <label>阶段 <select id="drainStage"><option value="1">洗涤</option><option value="2" selected>漂洗</option><option value="3">脱水</option></select></label>
+          <label>起止 <select id="drainEdge"><option value="1">开始</option><option value="0" selected>结束</option></select></label>
+          <label>升数 <input id="drainLiters" type="number" value="12"></label></div>
+        <button class="btn secondary" onclick="submitDrain()">登记放水确认（可闭合排水号）</button>
+        <hr style="border-color:var(--line);margin:12px 0">
+        <div class="formrow"><label>交付批次 <input id="deliverBatch" placeholder="family-old"></label>
+          <select id="deliverScope"><option value="partial">部分交付（证据足够即可）</option><option value="full">整批完成凭证</option></select>
+          <label><input type="checkbox" id="deliverForce"> 值班员核验强制</label>
+          <button class="btn" onclick="submitDelivery()">交付并出凭证</button></div>
+        <div id="deliveryMsg"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>处置：延期到指定时间 / 先行短洗再返机 / 挪到可单独排机位</h3>
+      <div class="formrow">
+        <label>批次 <input id="actBatch" placeholder="family-new"></label>
+        <select id="actType"><option value="delay">延期到指定时间</option><option value="shortwash">先行短洗再返机</option><option value="move">挪机</option></select>
+        <label>目标机位 <select id="actSlot"><option>spare</option><option>west</option><option>east</option></select></label>
+        <label>时间/截止 <input id="actAt" type="number" placeholder="120"></label>
+        <button class="btn secondary" onclick="analyzeAction()">分析改期影响</button>
+        <button class="btn" onclick="applyAction()">确认执行处置</button>
+      </div>
+      <div id="impactBox" class="impact hidden"></div>
+    </div>
+  </section>
+
+  <section id="tab-devices" class="tab">
+    <div class="panel">
+      <div class="formrow">
+        <button class="btn secondary" onclick="pollAll()">轮询全部设备寄存器</button>
+        <span class="muted">命令经真实 TCP 发往台架（旧款 20 字节帧 / 新款 JSON 行），回包自动入账。</span>
+      </div>
+      <table id="deviceTable"><thead><tr><th>设备</th><th>接线</th><th>通道/可写</th><th>端点</th><th>最近回包</th><th>指令</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="panel">
+      <h3>单设备指令</h3>
+      <div class="formrow">
+        <label>设备 <select id="cmdDevice"></select></label>
+        <label>操作 <select id="cmdOp"><option value="read">read 读取</option><option value="write">write 写入</option><option value="observe">observe 注入观测</option><option value="restart">restart 模拟重启</option></select></label>
+        <label>tick <input id="cmdTick" type="number" value="0"></label>
+        <label>id <input id="cmdId" type="number" value="3001"></label>
+      </div>
+      <div class="formrow">
+        <label>values[0..3] <input id="cmdV0" type="number" value="2" style="width:70px">
+          <input id="cmdV1" type="number" value="0" style="width:70px">
+          <input id="cmdV2" type="number" value="1" style="width:70px">
+          <input id="cmdV3" type="number" value="0" style="width:70px"></label>
+        <button class="btn" onclick="sendCommand()">发送真实指令</button>
+      </div>
+      <pre id="cmdResult" class="impact">（尚未发送）</pre>
+    </div>
+  </section>
+
+  <section id="tab-ledger" class="tab">
+    <div class="panel">
+      <h3>完成凭证</h3>
+      <div id="certBox" class="pillrow"></div>
+    </div>
+    <div class="panel">
+      <div class="formrow">
+        <h3 style="margin:0">台账（放水确认 / 洗程开始 / 衣物交付各自可查）</h3>
+        <div class="spacer" style="flex:1"></div>
+        <select id="ledgerKind" onchange="loadLedger()">
+          <option value="">全部事件</option>
+          <option value="observation">observation 观测</option>
+          <option value="batch">batch 来件</option>
+          <option value="reservation">reservation 预约</option>
+          <option value="start">start 洗程开始</option>
+          <option value="drain">drain 放水确认</option>
+          <option value="delivery">delivery 交付</option>
+          <option value="certificate">certificate 凭证</option>
+          <option value="action">action 处置</option>
+          <option value="reschedule">reschedule 改期</option>
+          <option value="profile">profile 配置</option>
+        </select>
+        <button class="btn small secondary" onclick="loadLedger()">查询</button>
+      </div>
+      <div id="ledgerBox" class="impact" style="max-height:520px"></div>
+    </div>
+  </section>
+
+  <section id="tab-config" class="tab">
+    <div class="panel">
+      <h3>排水槽配置（可载入另一套槽位/立管参数受理新增洗程）</h3>
+      <div class="formrow">
+        <button class="btn" onclick="loadProfile('data/site.json','site')">载入主配置 data/site.json</button>
+        <button class="btn secondary" onclick="loadProfile('data/site.alt.json','site-alt')">载入另一套配置 data/site.alt.json（spare 并入共用立管）</button>
+        <span id="profileMsg" class="muted"></span>
+      </div>
+      <div id="profileBox"></div>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id)
+let board = null
+let lastAnalysis = null
+function toast(msg, kind='') {
+  const box = $('toast'); const el = document.createElement('div')
+  el.className = 'toast ' + kind; el.textContent = msg; box.appendChild(el)
+  setTimeout(() => el.remove(), 5200)
+}
+async function api(path, opts) {
+  const res = await fetch(path, { headers: {'content-type':'application/json'}, ...opts })
+  let data = null
+  try { data = await res.json() } catch {}
+  if (!res.ok || (data && data.ok === false)) {
+    const err = new Error(data?.error || ('HTTP ' + res.status))
+    err.data = data; throw err
+  }
+  return data
+}
+function showTab(name) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name))
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name))
+  if (name === 'ledger') loadLedger()
+  if (name === 'devices') loadDevices()
+  if (name === 'config') loadProfiles()
+}
+function nowParam() { const v = $('nowInput').value; return v ? '?now=' + encodeURIComponent(v) : '' }
+function setClock() { toast('时钟已按输入作为本次查询基准（服务逻辑钟可用 POST /api/clock 推进）', 'ok'); loadState() }
+function badge(state) {
+  const map = { free:['b-free','空闲'], 'busy-evidenced':['b-busy','执行中·有排水证据'], 'busy-confirmed':['b-busy','已确认洗程'],
+    booked:['b-info','已预约'], paused:['b-warn','暂停'], 'reconcile-recovered':['b-warn','断线恢复待对账'] }
+  const [cls, text] = map[state] ?? ['b-warn', state]
+  return `<span class="badge ${cls}">${text}</span>`
+}
+function range(r, unit='L') { if (!r || r[0]==null) return '—'; return r[0]===r[1] ? `${r[0]}${unit}` : `${r[0]}–${r[1]}${unit}` }
+
+async function loadState() {
+  try {
+    const data = await api('/api/state' + nowParam())
+    board = data.board
+    renderSummary()
+    renderWater()
+    renderSlots()
+    renderConflicts()
+    renderBatches()
+    loadCertificates()
+  } catch (e) { toast('看板加载失败: ' + e.message, 'err') }
+}
+function renderSummary() {
+  const slots = Object.values(board.slots)
+  const free = slots.filter(s => s.state === 'free').length
+  const conflictCount = board.conflicts.length
+  const nexts = Object.entries(board.nextBucket).map(([id,t]) => `${id}=${t==null?'—':Math.round(t)}s`).join(' · ')
+  $('summaryCards').innerHTML = `
+    <div class="card"><div class="label">决策时钟</div><div class="value">${Math.round(board.now)}s</div></div>
+    <div class="card"><div class="label">机位状态</div><div class="value">${free} / ${slots.length}</div></div>
+    <div class="card"><div class="label">冲突/取舍</div><div class="value" style="color:${conflictCount?'var(--warn)':'var(--ok)'}">${conflictCount}</div></div>
+    <div class="card"><div class="label">下一桶时刻</div><div class="value" style="font-size:15px">${nexts}</div></div>
+    <div class="card"><div class="label">中继重放去重</div><div class="value">${board.evidence.replayCount}</div></div>`
+}
+function renderWater() {
+  $('waterPanels').innerHTML = Object.entries(board.water).map(([tid,w]) => {
+    const cap = w.capacity ?? 40
+    const stored = w.storedInTank?.envelopeNow ?? [0,0]
+    const nominal = (stored[0]+stored[1])/2
+    const pct = Math.min(100, nominal/cap*100)
+    const bandLeft = stored[0]/cap*100, bandW = Math.max(2,(stored[1]-stored[0])/cap*100)
+    return `<div class="card">
+      <h3 style="margin-top:0">槽 ${tid} → 立管 ${w.riserId}（上限 ${cap}L，机位 ${w.machines.join('、')}）</h3>
+      <div class="muted">机位已实际排出：<b style="color:var(--text)">${w.machineDischarged.metered}L</b> 计量 + ${w.machineDischarged.activeReported}L 起报未闭合 = ${w.machineDischarged.total}L</div>
+      <div class="muted">管路在途：${range(w.linkInTransit.liters)}（${w.linkInTransit.parcelIds.length} 包）</div>
+      <div class="muted">暂存在槽：${w.storedInTank.at!=null ? `液位@${w.storedInTank.at}s [${w.storedInTank.low},${w.storedInTank.high}]L，阀向=${w.storedInTank.valve}${w.storedInTank.valveEffective?'（有效）':'（备用/回流）'}` : '无液位计，收支推算'}；推演区间 ${range(stored)}</div>
+      <div class="bar"><i style="width:${pct}%"></i><span class="band" style="left:${bandLeft}%;width:${bandW}%"></span></div>
+      <div class="muted" style="margin-top:6px">可能正要进入立管：<b style="color:var(--warn)">${range(w.aboutToEnterRiser.liters)}</b></div>
+      ${w.riserDischarged ? `<div class="muted">液位质量平衡反推已入立管 ${range(w.riserDischarged.liters)}（${Math.round(w.riserDischarged.window[0])}–${Math.round(w.riserDischarged.window[1])}s）</div>` : ''}
+    </div>`
+  }).join('')
+}
+function renderSlots() {
+  $('slotTable').querySelector('tbody').innerHTML = Object.values(board.slots).map(s => {
+    const reg = s.latestRegister ? `<span class="mono">@${Math.round(s.latestRegister.at)} boot${s.latestRegister.boot} seq${s.latestRegister.sequence}<br>[${s.latestRegister.values.join(',')}]${s.latestRegister.relay?' 🔁relay':''}</span>` : '—'
+    const drains = s.drains.map(d => `#${d.drainNo} ${d.stage} ${d.liters}L ${d.status==='ended'?`${Math.round(d.startAt)}→${Math.round(d.endAt)}`:`@${Math.round(d.startAt)} 未结束`}`).join('<br>') || '—'
+    const reasons = s.reasons.map(r => `<div class="muted">· ${r}</div>`).join('')
+    return `<tr>
+      <td><b>${s.slot}</b><br><span class="muted">${s.link?`→${s.link.sink} 延迟${s.link.delay.join('–')}s`:''}</span></td>
+      <td>${s.wire}<br><span class="muted">${s.channel}${s.writable?' ·可写':' ·只读'}</span></td>
+      <td>${badge(s.state)}</td>
+      <td style="max-width:340px">${reasons || '<span class="muted">无未决证据</span>'}</td>
+      <td>${reg}</td>
+      <td class="mono" style="font-size:12px">${drains}</td>
+      <td><b style="color:var(--ok)">${s.nextBucketAt==null?'—':Math.round(s.nextBucketAt)+'s'}</b><br><button class="btn small secondary" onclick="quickStart('${s.slot}')">对此机位发开始确认</button></td>
+    </tr>`
+  }).join('')
+}
+function renderConflicts() {
+  if (!board.conflicts.length) { $('conflictBox').innerHTML = '<div class="card muted">未检出冲突。</div>'; return }
+  $('conflictBox').innerHTML = board.conflicts.map(c => {
+    let detail = ''
+    if (c.minuteAt != null) {
+      detail = `<div class="muted" style="margin-top:4px">${c.riserId ? '立管 '+c.riserId+' · ' : ''}分钟桶 @${Math.round(c.minuteAt)}s：负载 ${c.loadLiters ?? '?'}L / 分钟容量 ${Array.isArray(c.minuteCapacity)?c.minuteCapacity.join('–')+'L':'?'}；峰值10秒桶 ${c.bucketMax ?? '?'}L；批次 ${(c.batchIds||[]).join('、')}</div>`
+    }
+    if (c.bucketStart != null) {
+      detail += `<div class="muted" style="margin-top:4px">10 秒桶 @${Math.round(c.bucketStart)}s：负载 ${c.loadLiters}L / 容量 ${Array.isArray(c.capacity) ? c.capacity.join('–') + 'L' : '?'}；涉及 ${(c.batchIds||[]).join('、')}</div>`
+    }
+    if (c.reservations) detail += `<div class="muted" style="margin-top:4px">涉及预约：${c.reservations.join('；')}</div>`
+    if (c.affected) detail += `<div class="muted" style="margin-top:4px">受影响预约：${c.affected.map(a=>`${a.reservationId}(${a.batchId}@${Math.round(a.at)})`).join('；')}</div>`
+    return `<div class="card" style="margin-bottom:8px;border-left:3px solid ${c.severity==='hard'?'var(--bad)':'var(--warn)'}">
+    <span class="badge ${c.severity==='hard'?'b-bad':'b-warn'}">${c.code}</span>
+    <div style="margin-top:6px">${c.message ?? ''}</div>${detail}
+  </div>`
+  }).join('')
+}
+function renderBatches() {
+  $('batchTable').querySelector('tbody').innerHTML = board.batches.map(({batch, options, earliestFeasible}) => {
+    const opts = options.map(o => {
+      const hard = o.findings.filter(f=>f.severity==='hard').map(f=>`<div class="finding hard">${f.message}</div>`).join('')
+      const soft = o.findings.filter(f=>f.severity!=='hard').map(f=>`<div class="finding ${f.severity}">${f.message}</div>`).join('')
+      return `<div style="margin-bottom:6px"><b>${o.slot}</b> 记录@${Math.round(o.at)}s ${o.recordedFeasible?badge('free'):'<span class="badge b-bad">记录冲突</span>'} ${o.requiresBackflush?'<span class="badge b-warn">需回冲</span>':(o.holdMargin!=null&&o.holdMargin<=5?`<span class="badge b-warn">等待余量${o.holdMargin}s</span>`:'')} <span class="muted">需水~${o.waterDemand}L</span> <span class="badge b-info">建议 ${o.recommendationAt==null?'—':Math.round(o.recommendationAt)+'s'}</span>${hard}${soft}</div>`
+    }).join('')
+    return `<tr><td><b>${batch.id}</b>${batch.rinseOnly?'<br><span class="badge b-info">续洗</span>':''}${batch.drainLiters?`<br><span class="muted">申报 ${batch.drainLiters}L</span>`:''}</td>
+      <td>${Math.round(batch.at)}s${batch.standbyUntil?`<br><span class="muted">等待至 ${batch.standbyUntil}s</span>`:''}</td>
+      <td style="min-width:320px">${opts}</td>
+      <td>${(options.flatMap(o=>o.findings).length)?'见左约束':'—'}</td>
+      <td>${earliestFeasible?`<b style="color:var(--ok)">${earliestFeasible.slot} @${Math.round(earliestFeasible.at)}s</b>`:'<span style="color:var(--bad)">需处置/对账</span>'}<br>
+        <button class="btn small" onclick="fillAct('${batch.id}')">去处置</button>
+        <button class="btn small secondary" onclick="quickDeliver('${batch.id}')">交付评估</button></td></tr>`
+  }).join('')
+}
+function fillAct(id){ $('actBatch').value=id; showTab('intake'); }
+function quickStart(slot){ $('startSlot').value=slot; $('startBatch').focus(); showTab('intake'); toast(`已选机位 ${slot}，填写批次后发出开始确认`); }
+async function quickDeliver(id){ $('deliverBatch').value=id; showTab('intake'); try { const r = await api('/api/deliveries',{method:'POST',body:JSON.stringify({batchId:id,scope:'partial'})}); toast(`已交付并出凭证 ${r.certificate.certificateId}`,'ok'); loadCertificates(); } catch(e){ $('deliveryMsg').innerHTML = `<div class="finding hard">${e.data?.assessment ? ('证据不足：'+e.data.assessment.missing.map(m=>m.slot+':'+m.state).join('；')) : e.message}</div>`; toast('交付被证据闸门拦截','err'); } }
+
+// ---------- 录入/动作 ----------
+async function submitBatch() {
+  const body = { id:$('newId').value.trim(), at:Number($('newAt').value)||undefined,
+    slots:$('newSlots').value.split(',').map(s=>s.trim()).filter(Boolean),
+    start:$('newStart').value.split(',').map(s=>Number(s.trim())).filter(Boolean),
+    drainLiters:Number($('newLiters').value)||undefined, rinseOnly:$('newRinse').checked }
+  if (!body.id) return toast('需要批次 id','err')
+  try { const r = await api('/api/batches',{method:'POST',body:JSON.stringify(body)}); $('batchMsg').textContent = `已录入 ${r.batch.id}，预约 ${r.reservations.length} 条`; toast('新批衣物已录入','ok'); loadState(); }
+  catch(e){ toast('录入失败: '+e.message,'err'); }
+}
+async function submitStart() {
+  const body = { batchId:$('startBatch').value.trim(), slot:$('startSlot').value, at:Number($('startAt').value)||undefined, dispatch:$('startDispatch').checked }
+  if (!body.batchId) return toast('填写批次','err')
+  try { const r = await api('/api/cycles/start',{method:'POST',body:JSON.stringify(body)}); toast(`开始确认已入账 ${r.start.startId}${r.deviceReply?('；台架回包 ok='+r.deviceReply.reply.ok):''}`,'ok'); loadState(); }
+  catch(e){ toast('开始确认失败: '+e.message,'err'); }
+}
+async function submitDrain() {
+  const body = { device:$('drainDevice').value, drainNo:Number($('drainNo').value), stage:Number($('drainStage').value), edge:Number($('drainEdge').value), liters:Number($('drainLiters').value) }
+  try { await api('/api/drains/confirm',{method:'POST',body:JSON.stringify(body)}); toast(`放水确认已登记 #${body.drainNo}`,'ok'); loadState(); }
+  catch(e){ toast('放水确认失败: '+e.message,'err'); }
+}
+async function submitDelivery() {
+  const body = { batchId:$('deliverBatch').value.trim(), scope:$('deliverScope').value, force:$('deliverForce').checked }
+  if (!body.batchId) return toast('填写交付批次','err')
+  try { const r = await api('/api/deliveries',{method:'POST',body:JSON.stringify(body)}); $('deliveryMsg').innerHTML = `<div class="finding soft">凭证 ${r.certificate.certificateId} 已出具（${r.certificate.scope}）</div>`; toast('交付完成，凭证 '+r.certificate.certificateId,'ok'); loadCertificates(); loadState(); }
+  catch(e){ const a=e.data?.assessment; $('deliveryMsg').innerHTML = `<div class="finding hard">证据不足，未交付：${a?a.missing.map(m=>`${m.slot}(${m.state})`).join('；'):e.message}。可勾选强制（值班员核验担责）。</div>`; toast('交付被证据闸门拦截','err'); }
+}
+function buildAction() {
+  const type=$('actType').value, batchId=$('actBatch').value.trim(), slot=$('actSlot').value, at=Number($('actAt').value)||undefined
+  const action = { type, batchId }
+  if (type==='delay') action.until = at
+  if (type==='shortwash') { action.slot = slot; action.at = at }
+  if (type==='move') { action.toSlot = slot; action.at = at }
+  return action
+}
+async function analyzeAction() {
+  const action = buildAction()
+  if (!action.batchId) return toast('填写批次','err')
+  try { const r = await api('/api/actions/analyze',{method:'POST',body:JSON.stringify({action})}); lastAnalysis=r.analysis;
+    $('impactBox').classList.remove('hidden'); $('impactBox').textContent = JSON.stringify(r.analysis,null,2);
+    toast('影响分析完成（未落账）','ok');
+  } catch(e){ toast('分析失败: '+e.message,'err'); }
+}
+async function applyAction() {
+  const action = buildAction()
+  if (!action.batchId) return toast('填写批次','err')
+  try { const r = await api('/api/actions/apply',{method:'POST',body:JSON.stringify({action})});
+    $('impactBox').classList.remove('hidden'); $('impactBox').textContent = '已执行：\n'+JSON.stringify({action:r.action.action, reschedules:r.reschedules.map(x=>({id:x.id,reservationId:x.reservationId,fromAt:x.fromAt,toAt:x.toAt,reason:x.reason}))},null,2);
+    toast('处置已落账，相关预约已改期','ok'); loadState(); loadLedger();
+  } catch(e){ toast('执行失败: '+e.message,'err'); }
+}
+
+// ---------- 设备 ----------
+async function loadDevices() {
+  const data = await api('/api/devices'+nowParam())
+  const sel = $('cmdDevice'); if (!sel.options.length) sel.innerHTML = data.devices.map(d=>`<option value="${d.id}">${d.id}</option>`).join('')
+  $('deviceTable').querySelector('tbody').innerHTML = data.devices.map(d => {
+    const b = board?.slots?.[d.id]
+    const reg = b?.latestRegister ? `[${b.latestRegister.values.join(',')}] @${Math.round(b.latestRegister.at)}` : (d.channel==='volume' ? 'sump 水位通道' : '—')
+    return `<tr><td><b>${d.id}</b></td><td>${d.wire}</td><td>${d.channel} · ${d.writable?'可写':'只读'}</td><td class="mono">${d.endpoint?d.endpoint.host+':'+d.endpoint.port:'未配置'}</td><td class="mono">${reg}</td>
+      <td><button class="btn small" onclick="cmdPreset('${d.id}')">载入指令参数</button></td></tr>`
+  }).join('')
+}
+function cmdPreset(id){ $('cmdDevice').value=id; toast('可在“单设备指令”区发送 read/observe/write/restart'); }
+async function pollAll() {
+  try { const r = await api('/api/devices/poll',{method:'POST',body:'{}'}); toast('轮询完成：'+Object.entries(r.results).map(([k,v])=>k+':'+(v.ok?'ok':v.error)).join('，'),'ok'); loadState(); }
+  catch(e){ toast('轮询失败: '+e.message,'err'); }
+}
+async function sendCommand() {
+  const body = { operation:$('cmdOp').value, tick:Number($('cmdTick').value), id:Number($('cmdId').value),
+    values:[$('cmdV0'),$('cmdV1'),$('cmdV2'),$('cmdV3')].map(x=>Number(x.value)) }
+  try { const r = await api(`/api/devices/${$('cmdDevice').value}/command`,{method:'POST',body:JSON.stringify(body)});
+    $('cmdResult').textContent = JSON.stringify(r.reply ?? r, null, 2); toast('指令已发送并回包','ok'); loadState();
+  } catch(e){ $('cmdResult').textContent = '失败: '+e.message+'\n'+JSON.stringify(e.data?.error??{},null,2); toast('指令被拒或失败','err'); }
+}
+
+// ---------- 台账/凭证/配置 ----------
+async function loadCertificates() {
+  try { const r = await api('/api/certificates');
+    $('certBox').innerHTML = r.certificates.length ? r.certificates.map(c=>`<div class="card" style="min-width:260px"><b>${c.certificateId}</b> <span class="badge ${c.scope==='partial'?'b-warn':'b-free'}">${c.scope==='partial'?'部分交付':'整批'}</span><div class="muted">批次 ${c.batchId} · @${Math.round(c.issuedAt)}s · 签发 ${c.issuer}</div><details><summary>凭证检查项</summary><pre class="impact" style="max-height:160px">${JSON.stringify(c.checks,null,2)}</pre></details></div>`).join('') : '<span class="muted">暂无凭证（证据足够后可在“来件与处置”交付）</span>'
+  } catch {}
+}
+async function loadLedger() {
+  const kind = $('ledgerKind').value
+  const r = await api('/api/ledger' + (kind ? '?kind='+kind : ''))
+  $('ledgerBox').textContent = r.events.slice(-200).reverse().map(e => JSON.stringify(e)).join('\n') || '（空）'
+}
+async function loadProfiles() {
+  const r = await api('/api/profiles')
+  $('profileBox').innerHTML = '<table><thead><tr><th>配置</th><th>槽体</th><th>立管</th><th>等待时限</th><th>备用隔离</th></tr></thead><tbody>'+
+    r.profiles.map(p=>`<tr><td><b>${p.id}</b>${p.id===r.current?' <span class="badge b-free">当前</span>':''}</td>
+      <td class="mono">${p.tanks.map(t=>`${t.id}:${t.capacity}L[${t.machines.join('+')}→${t.riserId}]`).join('<br>')}</td>
+      <td class="mono">${Object.entries(p.risers).map(([id,x])=>`${id}: ${x.outflowLitersPer10Seconds.join('–')}L/10s, 回流≤${x.backflowMaxLiters}L`).join('<br>')}</td>
+      <td>${p.rinseHoldSeconds}s / 回冲 ${p.preRinseWater}L</td><td>${String(p.isolatedSpareReturn)}</td></tr>`).join('')+'</tbody></table>'
+}
+async function loadProfile(path, id) {
+  try { const r = await api('/api/profiles/load',{method:'POST',body:JSON.stringify({path,id})}); $('profileMsg').textContent = `已载入 ${r.profileId}：${r.profile.tanks.map(t=>t.id+':'+t.capacity+'L').join(', ')}`; toast('配置已切换，看板按新槽位参数重算','ok'); loadProfiles(); loadState(); }
+  catch(e){ toast('配置载入失败: '+e.message,'err'); }
+}
+
+loadState()
+setInterval(()=>{ if ($('autoRefresh').checked && document.visibilityState==='visible') loadState(); }, 8000)
+</script>
+</body>
+</html>
